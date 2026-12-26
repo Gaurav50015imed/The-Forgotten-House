@@ -4,7 +4,15 @@ from .settings import *
 
 class UI:
     def __init__(self):
-        self.title = pygame.font.SysFont("georgia", 64, bold=True)
+        horror_font = ROOT / "assets" / "fonts" / "Creepster-Regular.ttf"
+        try:
+            self.title = pygame.font.Font(str(horror_font), 72)
+            self.menu_font = pygame.font.Font(str(horror_font), 34)
+            self.menu_small = pygame.font.Font(str(horror_font), 27)
+        except (OSError, pygame.error):
+            self.title = pygame.font.SysFont("chiller", 72, bold=True)
+            self.menu_font = pygame.font.SysFont("chiller", 34, bold=True)
+            self.menu_small = pygame.font.SysFont("chiller", 27, bold=True)
         self.font = pygame.font.SysFont("georgia", 26)
         self.small = pygame.font.SysFont("georgia", 19)
 
@@ -16,12 +24,15 @@ class UI:
         return [pygame.Rect(WIDTH // 2 - 150, 300 + i * 70, 300, 54) for i in range(len(labels))]
 
     def menu(self, screen, heading, subtitle, labels, selected):
-        self.text(screen, heading, self.title, BONE, (WIDTH // 2, 160))
-        self.text(screen, subtitle, self.small, GOLD, (WIDTH // 2, 225))
+        red = (191, 18, 38)
+        bright_red = (225, 35, 54)
+        self.text(screen, heading, self.title, bright_red, (WIDTH // 2, 155))
+        pygame.draw.line(screen, (83, 8, 20), (WIDTH // 2 - 210, 202), (WIDTH // 2 + 210, 202), 2)
+        self.text(screen, subtitle, self.menu_small, red, (WIDTH // 2, 235))
         for i, (label, rect) in enumerate(zip(labels, self.buttons(labels))):
-            pygame.draw.rect(screen, BLOOD if i == selected else (30, 24, 32), rect)
-            pygame.draw.rect(screen, GOLD, rect, 2)
-            self.text(screen, label, self.font, BONE, rect.center)
+            pygame.draw.rect(screen, (49, 3, 10) if i == selected else (17, 7, 10), rect, border_radius=3)
+            pygame.draw.rect(screen, bright_red if i == selected else (91, 13, 26), rect, 2, border_radius=3)
+            self.text(screen, label, self.menu_font, (244, 205, 200) if i == selected else (179, 105, 111), rect.center)
 
     def hud(self, screen, player, prompt, message, objective):
         for i, (name, value, color) in enumerate((("Health", player.health, BLOOD),
