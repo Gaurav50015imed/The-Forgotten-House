@@ -1,0 +1,28 @@
+{
+"cinematic": ["October 17, 1999.", "11:47 PM.", "You were never supposed to come back."],
+"wake": "Cold floorboards. Rain. How did I get here?",
+"objectives": {"escape": "Find a way out", "light": "Find some light", "explore": "Explore the ground floor", "key": "Find the library key", "library": "Enter the library", "done": "Chapter One complete"},
+"text": {
+"front": "The door won't move.",
+"flashlight": "A heavy brass flashlight. It works. (F to toggle, mouse to aim)",
+"note": "\"If you hear her calling your name, do not answer.\"  ...Footsteps upstairs. A woman whispers: \"Alex...\" The grandfather clock stops.",
+"clock": "11:47. The pendulum hangs still.",
+"photo": "The Blackwoods, 1972. A baby in Margaret's arms, the face scratched away. Why does that make my chest hurt?",
+"card": "A chore card in a child's writing: \"Evelyn keeps the spare key in the drawer under the window. Thomas NOT allowed.\"",
+"portrait": "Arthur, Margaret, Evelyn, Thomas. They look happy.",
+"inner": "The door is swollen shut in the dark. I need light first.",
+"drawer_stove": "Burnt matches. A spoon bent double.",
+"drawer_sink": "Grey water and a child's hair ribbon.",
+"drawer_window": "Under a folded napkin: a small iron key tagged LIBRARY.",
+"drawer_done": "Just the napkin now.",
+"table": "Four plates, food long turned to dust. One chair knocked over. They left mid-meal.",
+"crates": "Crates labelled in Arthur's hand: SALT. CANDLES. CHALK.",
+"diary": "\"Father says the noises are just the pipes. But pipes don't whisper people's names. Thomas says Mother has been standing outside his room every night. The strange thing is... Mother says she hasn't left her bedroom.\"  Somewhere above, a woman begins to hum.",
+"locked": "Locked. A small iron keyhole.",
+"notyet": "I have the key. But there's still something down here I need to see (the photograph, the diary).",
+"enter": "The library door closes behind you. A whisper: \"You're getting closer.\"  END OF CHAPTER ONE.",
+"shadow": "Something tall slips across the end of the corridor.",
+"slam": "Behind you, a door slams."
+},
+"documents": {"note": "Warning note", "photo": "Family photograph", "card": "Chore card", "diary": "Evelyn's diary, entry 1"}
+}

@@ -1,0 +1,22 @@
+{
+"objectives": {"rite": "Seal the doorway, or leave", "end": "The house has its answer"},
+"text": {
+"arrive": "CHAPTER FIVE: The Final Room. Your mother's voice, or one you made for her: \"Why do you keep forgetting me?\"",
+"doorway": "Black, and breathing. In it, Margaret's face: \"You left us here. Come closer. I'll show you.\"",
+"altar": "Three grooves run from the altar to three seals.",
+"manuscript": "\"Name what was. Refuse the false face. Give only what you must.\"",
+"manuscript_more": "In the margin, Evelyn: \"Something is still unremembered. Look again before you begin.\"",
+"mirror": "Your reflection is a moment late. It mouths: Do you remember what happened last time?",
+"back": "You step back into the attic.",
+"warn": "The stair leads to the front door, and it would open now. Leave them all behind? (E again to leave)",
+"seal1": "Memory wakes. Thomas's voice: \"Alex? Don't go.\"",
+"seal2": "Truth wakes. Margaret's face slides off the thing wearing it.",
+"wrong": "The seals go dark. \"Your memories belong to this house,\" she says, pleased.",
+"sealed": "It is done."
+},
+"endings": {
+"escape": ["ESCAPE", "The mansion falls silent. You run into the forest and the rain stops. The windows look empty. Behind you, a familiar voice: \"Alex...\"", "Some doors never truly close."],
+"sacrifice": ["THE SACRIFICE", "The doorway shuts, but a seal needs a keeper. You stay. Years later, a stranger climbs the steps to the front door, and a clock begins to tick.", "Some memories demand a guardian."],
+"truth": ["THE TRUTH", "You name them all as they were. Evelyn takes your hand and the Hollow Mother has nothing left to eat. For the first time in 27 years, the clock moves forward. At sunrise, the house is finally silent.", "Some doors can only be closed by remembering what lies behind them."]
+}
+}

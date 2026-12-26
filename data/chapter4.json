@@ -1,0 +1,24 @@
+{
+"objectives": {"search4": "Find out what connects you to this house", "arrange": "Hang the portraits in order", "passage": "Enter the hidden passage", "done4": "Chapter Four complete"},
+"voices": ["MARGARET: \"Gently. Support the head.\"", "THOMAS: \"Can Alex stay forever?\"", "EVELYN: \"Father, why is the cellar open?\"", "ARTHUR: \"Eleanor?\""],
+"text": {
+"attic": "The stairs groan. A whisper: \"You've been here before.\"  CHAPTER FOUR: The Attic.",
+"down": "Back down to the basement.",
+"drawing": "Crayon: a rocking horse with a key in its belly. Underneath: MY HIDING PLACE. SHE DOESNT KNOW.",
+"horse": "Something rattles in the horse's belly. A small brass key.",
+"order": "Evelyn's diary: \"Mother hung us in the order we happened. Their wedding, then my christening, then Thomas's first birthday. The garden summer comes last.\"",
+"cradle": "A cradle. Neither Evelyn nor Thomas is young enough for that blanket.",
+"first": "Margaret, smiling, a baby in her arms. 1972. On the back: \"Alex's first visit.\"  ...That's my name.",
+"locked_chest": "A wooden chest with a small brass lock.",
+"chest": "Evelyn: \"If anyone finds this... The house remembers everything. The thing in the basement isn't alive. It is made from everything we refused to let go of. Father opened the door. I tried to close it. But someone must remember the truth.\"",
+"mistake": "Arthur: \"I did not open the door with words. I opened it with grief. Every time I refused to say she was dead, it grew wider.\"",
+"ownnotes": "Page after page: \"You have been here before. She takes it each time.\" The handwriting is mine.",
+"shut": "A seam in the wall behind the boards. It will not move.",
+"unready": "Not yet. I still don't know who I was here (the photograph, Evelyn's last diary).",
+"passage": "I was here. The night of the ritual, I was here. From the dark below: \"You came back for us.\"  END OF CHAPTER FOUR.",
+"lift": "You lift the portrait down. Choose where it should hang (E).",
+"hung": "The portraits swap places. The house stays silent.",
+"portraits": "The fourth frame settles. Behind the wall, something unlatches."
+},
+"documents": {"drawing": "Thomas's drawing", "order": "Evelyn's diary, entry 3", "first": "Alex's first visit", "chest": "Evelyn's final diary", "mistake": "Arthur's mistake", "ownnotes": "Notes in your own hand"}
+}

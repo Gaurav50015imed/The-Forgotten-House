@@ -1,0 +1,27 @@
+{
+"objectives": {"ch2": "Investigate the family's disappearance", "code": "Open the locked cabinet", "woman": "Find a light in the dark (F)", "stairs": "Unlock the basement", "done2": "Chapter Two complete"},
+"text": {
+"enter": "The library door closes behind you. A whisper: \"You're getting closer.\"  CHAPTER TWO: The Family Secret.",
+"newspaper": "October 20, 1972. BLACKWOOD FAMILY VANISHES WITHOUT A TRACE. Police say the family disappeared three days ago. No bodies, no sign of forced entry.",
+"arthur": "Arthur's journal: \"I heard Eleanor again tonight. She spoke from behind the basement door. Her voice was exactly as I remembered. Margaret says it isn't her. But how could something evil know the things only my sister knew?\"",
+"diary2": "Evelyn's diary: \"Father hid his combination in his books. He reads them in the same order every night: red, then green, then grey, and the black one last. I don't think he sleeps.\"",
+"book_red": "A red book. Inside the cover, inked large: 1.",
+"book_green": "A green book. A pressed flower marks a page numbered only: 0.",
+"book_grey": "A grey book. Scratched into the spine: 1.",
+"book_black": "A black book. Every page is blank but one: 7.",
+"cabinet_empty": "The cabinet stands open and empty.",
+"solved": "Inside: a basement key, Arthur's ritual notes, a photograph of Eleanor. As you take the key, every light dies. Someone is standing at the far end of the room.",
+"ritual": "Ritual notes: \"Three seals close what I open. Memory, so it is named. Truth, so it cannot wear a face. Sacrifice, last, and only if the others fail.\"",
+"eleanor": "A young woman laughing in a garden. On the back: \"Eleanor. Come back to me.\"",
+"wrong": "The dials snap back. Something in the shelves creaks.",
+"woman": "The beam finds her face. She is gone. A voice at your ear: \"You shouldn't have opened that.\"",
+"cellar_locked": "An iron-banded door. It needs a key.",
+"cellar_wait": "Not with her standing there. I need to see.",
+"cellar_read": "Not yet. I should understand what happened here first (the newspaper, Arthur's journal).",
+"descend": "The key turns. A staircase drops into darkness. END OF CHAPTER TWO.",
+"clock2": "This clock is stopped too. 2:59.",
+"family": "Summer photographs. In one, Margaret is looking away from the camera, at an empty doorway.",
+"shelf": "Histories of funeral rites, mostly. Arthur's notes crowd the margins."
+},
+"documents": {"newspaper": "Newspaper, 20 October 1972", "arthur": "Arthur's journal", "diary2": "Evelyn's diary, entry 2", "ritual": "Arthur's ritual notes", "eleanor": "Photograph of Eleanor"}
+}

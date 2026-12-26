@@ -1,0 +1,24 @@
+{
+"objectives": {"parts": "Find the fuse, belt and crank, and restore power", "switch": "Start the generator", "flee": "Escape her. Run or hide", "note": "Find what she left behind", "attic": "Take the attic staircase", "done3": "Chapter Three complete"},
+"text": {
+"descend": "The key turns. Cold air. Somewhere below, metal drips. CHAPTER THREE: The Basement.",
+"up": "Back up to the library.",
+"fuse": "A ceramic generator fuse, hidden behind the books.",
+"belt": "A rubber drive belt, still stiff.",
+"crank": "An iron crank handle.",
+"maint": "Maintenance note: \"Restart: FUEL first, then BREAKER, STARTER last. Any other order and she'll bang like the devil.\"",
+"research": "Arthur, stained brown: \"It did not come from the Hollow as Eleanor. It came as what I wanted.\"",
+"seal": "Three empty seals are cut into the iron. It will not move.",
+"generator": "The generator is missing a fuse, a belt and a crank.",
+"installed": "Fuse, belt, crank. All fitted. Now the switches.",
+"running": "The generator roars.",
+"dead": "The switch clicks. Nothing.",
+"click": "The switch holds.",
+"bang": "A violent BANG rings through the pipes. Something heard that.",
+"power": "Light floods the hall. Margaret stands there, smiling. Her neck keeps turning. \"Why do you keep forgetting me?\"",
+"evnote": "Evelyn: \"It isn't Mother. It wears her face. It knows what we remember. And every time we forget... It becomes stronger.\"",
+"attic": "A staircase climbs into the roof. A whisper at your back: \"You've been here before.\"  END OF CHAPTER THREE.",
+"caught": "Cold fingers. \"Do you remember what happened last time?\" You wake at the foot of the stairs."
+},
+"documents": {"maint": "Maintenance note", "research": "Stained research notes", "evnote": "Evelyn's hidden note"}
+}
