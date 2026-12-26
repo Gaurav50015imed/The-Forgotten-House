@@ -45,17 +45,40 @@ class Player:
 
     def draw(self, screen, offset):
         x, y = self.rect.move(-offset[0], -offset[1]).midbottom
-        step = int(self.anim) % 2 * 4 if self.moving else 0
+        walk = int(self.anim) % 2 * 3 if self.moving else 0
         box = pygame.draw.rect
-        pygame.draw.ellipse(screen, (8, 5, 6), (x - 15, y - 6, 30, 10))
-        box(screen, (32, 30, 44), (x - 9, y - 12, 7, 12 - step))
-        box(screen, (32, 30, 44), (x + 2, y - 12, 7, 8 + step))
-        box(screen, (74, 88, 104), (x - 11, y - 30, 22, 20))
-        box(screen, (188, 150, 122), (x - 8, y - 45, 16, 15))
-        box(screen, (48, 30, 24), (x - 10, y - 48, 20, 7))
+        pygame.draw.ellipse(screen, (8, 5, 6), (x - 16, y - 6, 32, 10))
+
+        left_leg = pygame.Rect(x - 8, y - 17 - walk, 7, 14 + walk)
+        right_leg = pygame.Rect(x + 1, y - 17 + walk, 7, 14 - walk)
+        box(screen, (42, 44, 52), left_leg, border_radius=2)
+        box(screen, (42, 44, 52), right_leg, border_radius=2)
+        pygame.draw.ellipse(screen, (24, 23, 28), (left_leg.x - 1, y - 6 - walk, 9, 5))
+        pygame.draw.ellipse(screen, (24, 23, 28), (right_leg.x - 1, y - 6 + walk, 9, 5))
+
+        coat = pygame.Rect(x - 11, y - 36, 22, 23)
+        box(screen, (41, 52, 65), coat, border_radius=4)
+        box(screen, (67, 81, 92), (x - 10, y - 35, 20, 5), border_radius=2)
+        pygame.draw.line(screen, (25, 34, 44), (x, y - 30), (x, y - 15), 2)
+        pygame.draw.line(screen, (113, 103, 82), (x - 9, y - 16), (x + 9, y - 16), 2)
+        pygame.draw.circle(screen, (190, 156, 98), (x, y - 25), 1)
+        pygame.draw.circle(screen, (190, 156, 98), (x, y - 20), 1)
+
+        arm_swing = walk if self.facing.y >= 0 else -walk
+        pygame.draw.line(screen, (37, 47, 59), (x - 9, y - 32), (x - 13, y - 20 + arm_swing), 5)
+        pygame.draw.line(screen, (37, 47, 59), (x + 9, y - 32), (x + 13, y - 20 - arm_swing), 5)
+        pygame.draw.circle(screen, (164, 126, 99), (x - 13, y - 19 + arm_swing), 3)
+        pygame.draw.circle(screen, (164, 126, 99), (x + 13, y - 19 - arm_swing), 3)
+
+        head = pygame.Rect(x - 8, y - 49, 16, 16)
+        pygame.draw.ellipse(screen, (181, 143, 111), head)
+        box(screen, (39, 29, 27), (x - 9, y - 50, 18, 7), border_radius=4)
+        box(screen, (39, 29, 27), (x - 8, y - 46, 4, 5))
         if self.facing.y < 0 and abs(self.facing.y) >= abs(self.facing.x):
-            box(screen, (48, 30, 24), (x - 9, y - 43, 18, 11))
+            box(screen, (39, 29, 27), (x - 8, y - 43, 16, 8))
         else:
             look = round(self.facing.x * 3)
-            box(screen, INK, (x - 5 + look, y - 38, 3, 3))
-            box(screen, INK, (x + 2 + look, y - 38, 3, 3))
+            pygame.draw.circle(screen, (29, 24, 25), (x - 4 + look, y - 41), 1)
+            pygame.draw.circle(screen, (29, 24, 25), (x + 3 + look, y - 41), 1)
+            pygame.draw.line(screen, (100, 63, 53), (x - 2 + look, y - 36),
+                             (x + 2 + look, y - 36), 1)

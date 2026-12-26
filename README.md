@@ -1,6 +1,18 @@
 # The Forgotten House (all five chapters)
 *Some doors were never meant to be opened.*
 
+## Play in a browser (GitHub Pages)
+The repository file view cannot run the game. GitHub Pages hosts a browser build
+so players can play from a link without installing Python or pygame.
+
+1. In **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**.
+2. Open **Actions** and run **Deploy game to GitHub Pages**, or push a commit to `main`.
+3. When deployment finishes, open the Pages URL shown in **Settings → Pages**.
+
+Browser saves are stored in that browser's local storage; clearing site data removes
+them. To build locally, install the packages from `requirements.txt` and `pygbag`,
+then run `python build_web.py`; the generated site is in `build/web`.
+
 ## Play
 Unzip, then double-click PLAY.bat. Needs Python 3 and, the first time, internet.
 
@@ -13,7 +25,8 @@ If pygame fails to install on a very new Python, run
 
 ## Controls
 WASD move, SHIFT sprint, E interact / close text, F flashlight, mouse aim,
-J journal, ESC pause.
+J journal, ESC pause. Click the game once if keyboard controls do not respond in
+the browser.
 
 ## Test
     .venv\Scripts\python -m unittest discover tests
