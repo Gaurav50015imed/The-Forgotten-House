@@ -2,6 +2,8 @@
 import asyncio
 import math
 import pygame
+import random
+import sys
 from .settings import *
 from .world import GroundFloor
 from .player import Player
@@ -31,7 +33,9 @@ class Game:
     def reset(self):
         self.ghost, self.hidden = Ghost(layout.blocked(), layout.PATROL), False
         self.flash = 0
-        self.scare, self.next_scare = 0, None
+        self.scare, self.scare_style = 0, "mother"
+        self.apparition = None
+        self.apparition_timer = random.uniform(4.0, 8.0)
         self.player, self.story = Player(*self.world.spawn), Story()
         self.message, self.light, self.timer, self.shadow, self.page = "", False, 0, 0, 0
 
@@ -70,7 +74,7 @@ class Game:
             self.back = self.state
             self.go("settings")
         elif label == "Toggle Fullscreen":
-            pygame.display.toggle_fullscreen()
+            self.toggle_fullscreen()
         elif label.startswith("Jumpscares"):
             self.scares_on = not self.scares_on
         elif label == "Back":
@@ -85,16 +89,28 @@ class Game:
         elif label == "Quit":
             self.running = False
 
+    def toggle_fullscreen(self):
+        """Use the browser fullscreen API on web; SDL fullscreen on desktop."""
+        try:
+            if sys.platform == "emscripten":
+                from js import document
+
+                if document.fullscreenElement:
+                    document.exitFullscreen()
+                else:
+                    document.documentElement.requestFullscreen()
+            else:
+                pygame.display.toggle_fullscreen()
+            self.notice = ""
+        except Exception:
+            self.notice = "Fullscreen is unavailable in this browser or window."
+
     def interact(self):
         """Handle a press of E."""
         if self.flash:
             return
         if self.message:            # first close whatever is being read
             self.message = ""
-            if self.next_scare:
-                self.story.flags.add(f"scared_{self.next_scare}")
-                self.next_scare = None
-                self.jumpscare()
             if self.story.ending:
                 self.go("ending")
             return
@@ -159,10 +175,11 @@ class Game:
                     self.choose(label)
                     return
 
-    def jumpscare(self):
+    def jumpscare(self, style="caught"):
         if not self.scares_on:
             return
         self.scare = scares.DURATION
+        self.scare_style = style
         if self.screech:
             self.screech.play()
 
@@ -178,16 +195,21 @@ class Game:
         had_power = "power" in self.story.flags
         had_photo = "first" in self.story.flags
         self.message = self.story.interact(ident)
+        scare_style = None
 
         if ident == "first" and not had_photo:
             self.message, self.flash = "", 10       # memory of 1972
         if ident in scares.TRIGGERS and f"scared_{ident}" not in self.story.flags:
-            self.next_scare = ident
+            self.story.flags.add(f"scared_{ident}")
+            scare_style = scares.STYLES[ident]
         if ident == "flashlight":
             self.light = True
 
         self.travel(ident)
         self.disturb_ghost(had_power)
+
+        if scare_style:
+            self.jumpscare(scare_style)
 
         if self.story.ending == "escape":
             self.go("ending")
@@ -248,7 +270,7 @@ class Game:
                 self.ghost.investigate(self.tile_cell())
         if self.ghost.update(dt, self.tile(), self.hidden):
             self.player.health -= 35
-            self.jumpscare()
+            self.jumpscare("caught")
             if self.player.health <= 0:
                 self.go("dead")
                 return
@@ -256,6 +278,105 @@ class Game:
             self.message = DATA["text"]["caught"]
         elif "power" in flags and self.ghost.state == "PATROLLING" and before != "PATROLLING":
             flags.add("escaped")
+
+    def haunt_region(self, x, y):
+        """Return the map region in which a wandering apparition may spawn."""
+        if self.world.in_basement(x, y):
+            return "basement"
+        if x >= self.world.library:
+            if y >= self.world.basement:
+                return "chamber"
+            if y >= self.world.attic_top:
+                return "attic"
+            return "library"
+        return self.world.room_at(x, y)
+
+    def line_clear(self, start, end):
+        """Check a short ray against world solids so light cannot pass through walls."""
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        steps = max(1, int(math.hypot(dx, dy) / 16))
+        solids = self.world.solids(self.story.flags)
+        for i in range(1, steps):
+            point = (round(start[0] + dx * i / steps), round(start[1] + dy * i / steps))
+            if pygame.Rect(point[0] - 1, point[1] - 1, 2, 2).collidelist(solids) >= 0:
+                return False
+        return True
+
+    def spawn_apparition(self):
+        """Choose a clear, nearby tile in the player's current room or area."""
+        px, py = self.player.rect.center
+        region = self.haunt_region(px, py)
+        solids = self.world.solids(self.story.flags)
+        for _ in range(70):
+            angle = random.random() * math.tau
+            distance = random.uniform(170, 430)
+            point = (round(px + math.cos(angle) * distance),
+                     round(py + math.sin(angle) * distance))
+            body = pygame.Rect(point[0] - 12, point[1] - 38, 24, 38)
+            if self.haunt_region(*point) != region or body.collidelist(solids) >= 0:
+                continue
+            if self.line_clear((px, py), point):
+                self.apparition = point
+                return
+        # Narrow rooms may have no clear spawn point; try again soon.
+        self.apparition_timer = 2.5
+
+    def update_apparition(self, dt):
+        """Let the house manifest its ghost; a flashlight hit dismisses it."""
+        if self.light:
+            source, aim = self.beam()
+            ox, oy = self.offset()
+            if (self.world.in_basement(*self.player.rect.center)
+                    and self.ghost.state not in ("DORMANT", "REPELLED")):
+                ghost_target = (
+                    (self.ghost.pos[0] + 0.5) * TILE - ox,
+                    (self.ghost.pos[1] + 0.5 + layout.TOP) * TILE - oy - 18,
+                )
+                ghost_world = (
+                    (self.ghost.pos[0] + 0.5) * TILE,
+                    (self.ghost.pos[1] + 0.5 + layout.TOP) * TILE,
+                )
+                if (lit(source, aim, ghost_target, reach=260, half=24)
+                        and self.line_clear(self.player.rect.center, ghost_world)):
+                    self.ghost.repel()
+
+        if self.apparition is None:
+            self.apparition_timer -= dt
+            if self.apparition_timer <= 0:
+                self.spawn_apparition()
+            return
+        if not self.light:
+            return
+        source, aim = self.beam()
+        ox, oy = self.offset()
+        target = (self.apparition[0] - ox, self.apparition[1] - oy - 18)
+        if (lit(source, aim, target, reach=260, half=24)
+                and self.line_clear(self.player.rect.center, self.apparition)):
+            self.apparition = None
+            self.apparition_timer = random.uniform(10.0, 18.0)
+
+    def draw_apparition(self, offset):
+        """Render the wandering ghost as a layered, pale figure in any area."""
+        if self.apparition is None:
+            return
+        ox, oy = offset
+        x, y = round(self.apparition[0] - ox), round(self.apparition[1] - oy)
+        bob = round(math.sin(pygame.time.get_ticks() / 190) * 4)
+        y += bob
+        pygame.draw.ellipse(self.screen, (44, 74, 77), (x - 30, y - 60, 60, 82), 2)
+        robe = [(x, y - 50), (x - 22, y - 26), (x - 29, y + 20),
+                (x - 18, y + 13), (x - 8, y + 24), (x, y + 13),
+                (x + 9, y + 24), (x + 19, y + 13), (x + 29, y + 20),
+                (x + 22, y - 26)]
+        pygame.draw.polygon(self.screen, (112, 145, 143), robe)
+        pygame.draw.polygon(self.screen, (184, 203, 192), robe, 2)
+        pygame.draw.ellipse(self.screen, (187, 194, 179), (x - 15, y - 72, 30, 34))
+        pygame.draw.arc(self.screen, (43, 54, 53), (x - 17, y - 82, 34, 30), 0, math.pi, 5)
+        pygame.draw.ellipse(self.screen, (28, 35, 36), (x - 9, y - 60, 5, 7))
+        pygame.draw.ellipse(self.screen, (28, 35, 36), (x + 4, y - 60, 5, 7))
+        pygame.draw.line(self.screen, (70, 25, 30), (x - 4, y - 45), (x + 4, y - 45), 2)
+        pygame.draw.line(self.screen, (167, 184, 172), (x - 18, y - 25), (x - 32, y - 2), 4)
+        pygame.draw.line(self.screen, (167, 184, 172), (x + 18, y - 25), (x + 32, y - 2), 4)
 
     def handle(self, event):
         """Keyboard and mouse input, depending on the screen."""
@@ -365,6 +486,7 @@ class Game:
         self.haunt(dt, running)
         if self.state != "play" or self.message:
             return
+        self.update_apparition(dt)
         if self.story.dark and self.light:
             (x, y), aim = self.beam()
             ox, oy = self.offset()
@@ -412,6 +534,7 @@ class Game:
         self.screen.blit(self.background, (-offset[0], -offset[1]))
         self.world.draw_things(self.screen, offset, flags)
         self.draw_apparitions(offset)
+        self.draw_apparition(offset)
         self.draw_portrait_labels(offset)
         near = self.draw_ghost(offset)
         if not self.hidden:
@@ -462,7 +585,7 @@ class Game:
 
     def draw_ghost(self, offset):
         """Draw her if she is about. Returns how close she is, from 0 to 1."""
-        if self.ghost.state == "DORMANT" or not self.world.in_basement(*self.player.rect.center):
+        if self.ghost.state in ("DORMANT", "REPELLED") or not self.world.in_basement(*self.player.rect.center):
             return 0
         x = int((self.ghost.pos[0] + 0.5) * TILE) - offset[0]
         y = int((self.ghost.pos[1] + 0.5 + layout.TOP) * TILE) - offset[1]
@@ -545,12 +668,13 @@ class Game:
                                        if self.state == "menu" else "")
             self.ui.menu(self.screen, headings[self.state], subtitle, self.labels(), self.selected)
         if self.scare:
-            scares.draw_face(self.screen, self.scare)
+            scares.draw_face(self.screen, self.scare, self.scare_style)
         pygame.display.flip()
 
     async def run(self):
+        target_fps = 40 if sys.platform == "emscripten" else FPS
         while self.running:
-            dt = min(self.clock.tick(FPS) / 1000, 0.05)
+            dt = min(self.clock.tick(target_fps) / 1000, 0.05)
             for event in pygame.event.get():
                 self.handle(event)
             self.update(dt)

@@ -1,8 +1,10 @@
 import sys, unittest
 from pathlib import Path
+import pygame
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from game.story import Story, lit
 from game.ghost import Ghost, astar
+from game import scares
 from game import layout
 
 class StoryTests(unittest.TestCase):
@@ -39,6 +41,13 @@ class StoryTests(unittest.TestCase):
         self.assertFalse(lit((0, 0), 0, (0, 200)))
         self.assertFalse(lit((0, 0), 0, (300, 0)))
 
+    def test_chapter_scares_have_distinct_renderable_styles(self):
+        self.assertEqual(set(scares.TRIGGERS), set(scares.STYLES) - {"caught"})
+        self.assertEqual(len(set(scares.STYLES.values())), len(scares.STYLES))
+        screen = pygame.Surface((1280, 720))
+        for style in scares.STYLES.values():
+            scares.draw_face(screen, scares.DURATION / 2, style)
+
     def test_basement_reachable_and_ghost_avoids_walls(self):
         walls = layout.blocked()
         for ident, _, (x, y, w, h), _ in layout.THINGS:
@@ -59,6 +68,16 @@ class StoryTests(unittest.TestCase):
         ghost.update(0.6, (5, 0))
         self.assertEqual(ghost.state, "CHASING")
         self.assertFalse(ghost.update(0.1, ghost.pos, hidden=True))
+
+    def test_flashlight_repels_basement_ghost_temporarily(self):
+        ghost = Ghost(set(), [(0, 0)])
+        ghost.reset("CHASING")
+        ghost.repel()
+        self.assertEqual(ghost.state, "REPELLED")
+        self.assertFalse(ghost.update(1.0, (0, 0)))
+        self.assertEqual(ghost.state, "REPELLED")
+        ghost.update(4.0, (0, 0))
+        self.assertEqual(ghost.state, "PATROLLING")
 
     def test_generator_order(self):
         s = Story(["cellar", "fuse", "belt", "crank"])

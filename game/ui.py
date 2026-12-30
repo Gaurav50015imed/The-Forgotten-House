@@ -7,21 +7,21 @@ class UI:
         horror_font = ROOT / "assets" / "fonts" / "Creepster-Regular.ttf"
         try:
             self.title = pygame.font.Font(str(horror_font), 72)
-            self.menu_font = pygame.font.Font(str(horror_font), 34)
+            self.menu_font = pygame.font.Font(str(horror_font), 40)
             self.menu_small = pygame.font.Font(str(horror_font), 27)
         except (OSError, pygame.error):
             self.title = pygame.font.SysFont("chiller", 72, bold=True)
-            self.menu_font = pygame.font.SysFont("chiller", 34, bold=True)
+            self.menu_font = pygame.font.SysFont("chiller", 40, bold=True)
             self.menu_small = pygame.font.SysFont("chiller", 27, bold=True)
-        self.font = pygame.font.SysFont("georgia", 26)
-        self.small = pygame.font.SysFont("georgia", 19)
+        self.font = pygame.font.SysFont("georgia", 30)
+        self.small = pygame.font.SysFont("georgia", 23)
 
     def text(self, screen, value, font, color, center):
         image = font.render(value, True, color)
         screen.blit(image, image.get_rect(center=center))
 
     def buttons(self, labels):
-        return [pygame.Rect(WIDTH // 2 - 150, 300 + i * 70, 300, 54) for i in range(len(labels))]
+        return [pygame.Rect(WIDTH // 2 - 190, 294 + i * 76, 380, 62) for i in range(len(labels))]
 
     def menu(self, screen, heading, subtitle, labels, selected):
         red = (191, 18, 38)

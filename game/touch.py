@@ -4,8 +4,8 @@ import pygame
 from .settings import WIDTH, HEIGHT, BONE, BLOOD
 
 BUTTONS = {  # name: (x, y, radius)
-    "E": (1140, 560, 72), "RUN": (975, 630, 58), "F": (1185, 405, 48),
-    "J": (1085, 100, 36), "II": (1190, 100, 36),
+    "E": (1140, 560, 82), "RUN": (975, 630, 68), "F": (1185, 405, 56),
+    "J": (1085, 100, 44), "II": (1190, 100, 44),
 }
 
 
@@ -23,6 +23,7 @@ JOURNAL = {"<": rect(250, 630), "Close": rect(640, 630, 200), ">": rect(1030, 63
 class Touch:
     def __init__(self):
         self.active = False
+        self.layer = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
         self.release_all()
 
     def release_all(self):
@@ -58,13 +59,14 @@ class Touch:
         return (dx, dy) if dx * dx + dy * dy > 18 ** 2 else (0, 0)
 
     def draw(self, screen, ui):
-        layer = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        layer = self.layer
+        layer.fill((0, 0, 0, 0))
         start = self.stick[1] if self.stick else (170, 560)
         now = self.stick[2] if self.stick else start
         knob = (start[0] + max(-70, min(70, now[0] - start[0])),
                 start[1] + max(-70, min(70, now[1] - start[1])))
-        pygame.draw.circle(layer, (214, 204, 184, 45), start, 100)
-        pygame.draw.circle(layer, (214, 204, 184, 130), knob, 42)
+        pygame.draw.circle(layer, (214, 204, 184, 45), start, 112)
+        pygame.draw.circle(layer, (214, 204, 184, 130), knob, 48)
         for x, y, radius in BUTTONS.values():
             pygame.draw.circle(layer, (60, 10, 16, 150), (x, y), radius)
             pygame.draw.circle(layer, (214, 204, 184, 170), (x, y), radius, 2)

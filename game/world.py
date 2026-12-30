@@ -153,8 +153,11 @@ class GroundFloor:
 
     def draw_things(self, screen, offset, flags):
         box = pygame.draw.rect
+        viewport = screen.get_rect()
         for t in self.visible(flags):
             r = t.rect.move(-offset[0], -offset[1])
+            if not viewport.colliderect(r):
+                continue
             if not t.solid:
                 r = r.inflate(-8, -14)
             shadow = r.move(3, 5)

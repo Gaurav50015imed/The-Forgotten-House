@@ -17,7 +17,10 @@ HORROR_LOADING_STYLE = """
         @import url('https://fonts.googleapis.com/css2?family=Creepster&display=swap');
 
         html, body {
+            width: 100%;
+            height: 100%;
             min-height: 100%;
+            margin: 0;
             background: #000 !important;
         }
 
@@ -25,15 +28,15 @@ HORROR_LOADING_STYLE = """
             position: fixed;
             inset: 0;
             z-index: 999998;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            display: grid;
+            place-content: center;
+            justify-items: center;
             gap: 18px;
             background: #000;
         }
 
         #transfer[hidden] { display: none !important; }
+        #infobox[hidden] { display: none !important; }
 
         #status, #infobox {
             color: #e00020 !important;
@@ -47,6 +50,7 @@ HORROR_LOADING_STYLE = """
 
         #status {
             margin: 0 !important;
+            width: min(90vw, 700px);
         }
 
         #infobox {
@@ -67,6 +71,25 @@ HORROR_LOADING_STYLE = """
             filter: drop-shadow(0 0 8px #8b0015);
         }
 
+        canvas, #canvas {
+            display: block;
+            max-width: min(100vw, 177.78vh);
+            max-height: min(100vh, 56.25vw);
+            width: min(100vw, 177.78vh);
+            height: min(100vh, 56.25vw);
+            margin: auto;
+            image-rendering: auto;
+        }
+
+        @supports (height: 100dvh) {
+            canvas, #canvas {
+                max-width: min(100vw, 177.78dvh);
+                max-height: min(100dvh, 56.25vw);
+                width: min(100vw, 177.78dvh);
+                height: min(100dvh, 56.25vw);
+            }
+        }
+
         #progress::-webkit-progress-bar { background: #210008; }
         #progress::-webkit-progress-value { background: #c0001c; }
         #progress::-moz-progress-bar { background: #c0001c; }
@@ -78,6 +101,17 @@ MOBILE_STYLE = """
     <style id="mobile-support">
         html, body { overflow: hidden; overscroll-behavior: none; touch-action: none;
                      user-select: none; -webkit-user-select: none; }
+        body { display: grid; place-items: center; width: 100vw; height: 100vh; }
+        @media (pointer: coarse) and (orientation: landscape) {
+            canvas, #canvas { width: 100vw; height: 100vh; max-width: none;
+                              max-height: none; }
+        }
+        @supports (height: 100dvh) {
+            body { height: 100dvh; }
+            @media (pointer: coarse) and (orientation: landscape) {
+                canvas, #canvas { height: 100dvh; }
+            }
+        }
         @media (orientation: portrait) and (pointer: coarse) {
             body::after { content: "Turn your phone sideways"; position: fixed; inset: 0;
                           z-index: 1000000; display: flex; align-items: center;
@@ -106,6 +140,13 @@ def main() -> None:
         if marker not in html:
             raise RuntimeError(f"Pygbag output did not contain expected HTML marker: {INDEX}")
         html = html.replace(marker, marker + BROWSERFS_SCRIPT, 1)
+    if 'name="viewport"' not in html.lower():
+        head_end = html.lower().find("</head>")
+        if head_end < 0:
+            raise RuntimeError(f"Pygbag output did not contain a closing head tag: {INDEX}")
+        viewport = ('<meta name="viewport" content="width=device-width, initial-scale=1, '
+                    'maximum-scale=1, user-scalable=no, viewport-fit=cover">')
+        html = html[:head_end] + viewport + html[head_end:]
     if "horror-loading-theme" not in html:
         head_end = html.lower().find("</head>")
         if head_end < 0:

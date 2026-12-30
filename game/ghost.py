@@ -30,8 +30,13 @@ class Ghost:
         self.state, self.goal, self.timer, self.sight, self.index = state, self.patrol[0], 0, 0, 0
 
     def investigate(self, cell):
-        if self.state != "CHASING":
+        if self.state not in ("CHASING", "REPELLED"):
             self.state, self.goal = "INVESTIGATING", cell
+
+    def repel(self, duration=4.0):
+        """Hide briefly after a direct flashlight hit, then resume patrolling."""
+        if self.state not in ("DORMANT", "REPELLED"):
+            self.state, self.timer, self.sight = "REPELLED", duration, 0
 
     def sees(self, target):
         """In range, with no wall in the way."""
@@ -45,6 +50,15 @@ class Ghost:
     def update(self, dt, player, hidden=False):
         """Advance; return True if the player is caught."""
         if self.state == "DORMANT":
+            return False
+        if self.state == "REPELLED":
+            self.timer -= dt
+            if self.timer <= 0:
+                self.state = "PATROLLING"
+                self.cell = tuple(round(value) for value in self.pos)
+                self.goal = self.patrol[0]
+                self.next = self.cell
+                self.think()
             return False
         visible = not hidden and self.sees(player)
         self.sight = self.sight + dt if visible else 0
