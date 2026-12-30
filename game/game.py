@@ -385,15 +385,28 @@ class Game:
             return
         if getattr(event, "touch", False):      # fake mouse copy of a touch
             return
-        if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                and self.state in ("lock", "journal")):
-            self.tap(event.pos)
+        if self.scare:
             return
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if event.button == 1:
+                if self.state == "play":
+                    if self.message:
+                        self.press(pygame.K_e)
+                    else:
+                        self.interact()
+                elif self.state == "intro":
+                    self.wake()
+                elif self.state in ("dead", "ending", "lock", "journal",
+                                    "menu", "pause", "settings"):
+                    self.tap(event.pos)
+                return
+            if event.button == 3 and self.state == "play":
+                if "flashlight" in self.story.flags:
+                    self.light = not self.light
+                return
         key = event.key if event.type == pygame.KEYDOWN else None
         if event.type == pygame.QUIT:
             self.running = False
-        elif self.scare:
-            return
         elif self.state == "intro":
             if key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
                 self.wake()
