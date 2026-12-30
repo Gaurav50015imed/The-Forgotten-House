@@ -81,6 +81,8 @@ HORROR_LOADING_STYLE = """
             image-rendering: auto;
         }
 
+        canvas[hidden], #canvas3d { display: none !important; }
+
         @supports (height: 100dvh) {
             canvas, #canvas {
                 max-width: min(100vw, 177.78dvh);
