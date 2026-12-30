@@ -1,5 +1,5 @@
 .venv/
-build/
+venv/
 __pycache__/
-*.py[cod]
-savegame.json
+*.pyc
+.env
