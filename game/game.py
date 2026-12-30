@@ -175,6 +175,24 @@ class Game:
                     self.choose(label)
                     return
 
+    def mouse_ui_position(self, pos):
+        """Map browser CSS-pixel input to the game's logical canvas coordinates."""
+        if sys.platform != "emscripten":
+            return pos
+        try:
+            from js import document
+
+            canvas = document.getElementById("canvas")
+            width, height = float(canvas.clientWidth), float(canvas.clientHeight)
+            if width > 0 and height > 0 and (width < WIDTH or height < HEIGHT):
+                scaled = (round(pos[0] * WIDTH / width), round(pos[1] * HEIGHT / height))
+                labels = self.labels()
+                if any(rect.collidepoint(scaled) for rect in self.ui.buttons(labels)):
+                    return scaled
+        except Exception:
+            pass
+        return pos
+
     def jumpscare(self, style="caught"):
         if not self.scares_on:
             return
@@ -399,7 +417,7 @@ class Game:
                     self.wake()
                 elif self.state in ("dead", "ending", "lock", "journal",
                                     "menu", "pause", "settings"):
-                    self.tap(event.pos)
+                    self.tap(self.mouse_ui_position(event.pos))
                 return
             if event.button == 3 and self.state == "play":
                 if "flashlight" in self.story.flags:
