@@ -22,6 +22,8 @@ class SmokeTest(unittest.TestCase):
         game.wake()
         game.story.flags.add("flashlight")
         game.light = True
+        game.message = ""
+        game.update(1 / 60)             # notes which area we are in
         game.ghost.despawn(0)
         for _ in range(5):
             game.message = ""
@@ -37,8 +39,23 @@ class SmokeTest(unittest.TestCase):
             game.draw()
         game.story.docs.append("note")
         game.scare = 0.4
-        for state in ("pause", "settings", "journal", "dead", "menu"):
+        game.code = ""
+        game.story.docs.extend(["note", "diary"])
+        for state in ("pause", "settings", "journal", "lock", "dead", "menu"):
             game.go(state)
+            game.draw()
+        for ending in ("escape", "sacrifice", "truth"):
+            game.story.ending = ending
+            game.go("ending")
+            game.draw()
+        game.go("play")
+        game.scare = 0.4
+        game.draw()
+        game.scare, game.flash = 0, 5
+        game.draw()
+        game.go("intro")
+        for moment in (0, 1.7, 3.4, 9):
+            game.timer = moment
             game.draw()
 
 
