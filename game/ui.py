@@ -15,9 +15,20 @@ class UI:
             self.menu_small = pygame.font.SysFont("chiller", 27, bold=True)
         self.font = pygame.font.SysFont("georgia", 30)
         self.small = pygame.font.SysFont("georgia", 23)
+        self._text_cache = {}
+
+    def rendered(self, value, font, color):
+        key = (font, value, color)
+        image = self._text_cache.get(key)
+        if image is None:
+            if len(self._text_cache) >= 256:
+                self._text_cache.clear()
+            image = font.render(value, True, color)
+            self._text_cache[key] = image
+        return image
 
     def text(self, screen, value, font, color, center):
-        image = font.render(value, True, color)
+        image = self.rendered(value, font, color)
         screen.blit(image, image.get_rect(center=center))
 
     def buttons(self, labels):
@@ -38,10 +49,10 @@ class UI:
         for i, (name, value, color) in enumerate((("Health", player.health, BLOOD),
                                                  ("Stamina", player.stamina, (60, 120, 80)))):
             y = 20 + i * 28
-            screen.blit(self.small.render(name, True, BONE), (20, y))
+            screen.blit(self.rendered(name, self.small, BONE), (20, y))
             pygame.draw.rect(screen, (30, 24, 32), (110, y + 4, 200, 14))
             pygame.draw.rect(screen, color, (110, y + 4, int(value * 2), 14))
-        goal = self.small.render(f"Objective: {objective}", True, GOLD)
+        goal = self.rendered(f"Objective: {objective}", self.small, GOLD)
         screen.blit(goal, goal.get_rect(topright=(WIDTH - 20, 20)))
         if message:
             lines = textwrap.wrap(message, 72)

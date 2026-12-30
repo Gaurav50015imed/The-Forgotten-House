@@ -6,6 +6,7 @@ from game.story import Story, lit
 from game.ghost import Ghost, astar
 from game import scares
 from game import layout
+from game.world import GroundFloor
 
 class StoryTests(unittest.TestCase):
     def test_chapter_can_be_completed(self):
@@ -59,6 +60,18 @@ class StoryTests(unittest.TestCase):
         for _ in range(3000):
             ghost.update(0.05, (1, 1), hidden=True)
             self.assertNotIn((round(ghost.pos[0]), round(ghost.pos[1])), walls)
+
+    def test_world_geometry_cache_refreshes_on_story_changes(self):
+        world = GroundFloor()
+        flags = set()
+        visible = world.visible(flags)
+        solids = world.solids(flags)
+        self.assertIs(world.visible(flags), visible)
+        self.assertIs(world.solids(flags), solids)
+        self.assertIn("flashlight", [thing.id for thing in visible])
+        flags.add("flashlight")
+        self.assertNotIn("flashlight", [thing.id for thing in world.visible(flags)])
+        self.assertIsNot(world.solids(flags), solids)
 
     def test_sight_delay_and_hiding(self):
         ghost = Ghost(set(), [(0, 0)])

@@ -23,7 +23,20 @@ JOURNAL = {"<": rect(250, 630), "Close": rect(640, 630, 200), ">": rect(1030, 63
 class Touch:
     def __init__(self):
         self.active = False
-        self.layer = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        self.joystick = pygame.Surface((228, 228), pygame.SRCALPHA)
+        pygame.draw.circle(self.joystick, (214, 204, 184, 45), (114, 114), 112)
+        self.knob = pygame.Surface((100, 100), pygame.SRCALPHA)
+        pygame.draw.circle(self.knob, (214, 204, 184, 130), (50, 50), 48)
+        self.button_art = {}
+        for name, (x, y, radius) in BUTTONS.items():
+            size = radius * 2 + 4
+            art = pygame.Surface((size, size), pygame.SRCALPHA)
+            center = (size // 2, size // 2)
+            pygame.draw.circle(art, (60, 10, 16, 150), center, radius)
+            pygame.draw.circle(art, (214, 204, 184, 170), center, radius, 2)
+            self.button_art[name] = art
+        self._label_font = None
+        self._labels = {}
         self.release_all()
 
     def release_all(self):
@@ -59,20 +72,19 @@ class Touch:
         return (dx, dy) if dx * dx + dy * dy > 18 ** 2 else (0, 0)
 
     def draw(self, screen, ui):
-        layer = self.layer
-        layer.fill((0, 0, 0, 0))
         start = self.stick[1] if self.stick else (170, 560)
         now = self.stick[2] if self.stick else start
         knob = (start[0] + max(-70, min(70, now[0] - start[0])),
                 start[1] + max(-70, min(70, now[1] - start[1])))
-        pygame.draw.circle(layer, (214, 204, 184, 45), start, 112)
-        pygame.draw.circle(layer, (214, 204, 184, 130), knob, 48)
-        for x, y, radius in BUTTONS.values():
-            pygame.draw.circle(layer, (60, 10, 16, 150), (x, y), radius)
-            pygame.draw.circle(layer, (214, 204, 184, 170), (x, y), radius, 2)
-        screen.blit(layer, (0, 0))
+        screen.blit(self.joystick, (start[0] - 114, start[1] - 114))
+        screen.blit(self.knob, (knob[0] - 50, knob[1] - 50))
+        if self._label_font is not ui.font:
+            self._label_font = ui.font
+            self._labels = {name: ui.font.render(name, True, BONE) for name in BUTTONS}
         for name, (x, y, _) in BUTTONS.items():
-            ui.text(screen, name, ui.font, BONE, (x, y))
+            art = self.button_art[name]
+            screen.blit(art, (x - art.get_width() // 2, y - art.get_height() // 2))
+            screen.blit(self._labels[name], self._labels[name].get_rect(center=(x, y)))
 
 
 def draw_buttons(screen, ui, buttons):

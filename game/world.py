@@ -67,6 +67,9 @@ class GroundFloor:
         ]
         spec.append(("fuse", "Fuse", (60, 18, 1, 1), BONE, False))
         self.things = [Thing(s[0], s[1], tiles(*s[2]), *s[3:]) for s in spec]
+        self._flags_key = None
+        self._visible_cache = []
+        self._solids_cache = []
         self.add_attic()
         self.add_chamber()
         top = layout.TOP
@@ -101,14 +104,20 @@ class GroundFloor:
             self.things.append(Thing(ident, name, tiles(x + 46, y + layout.TOP, a, b), color, solid))
 
     def visible(self, flags):
-        return [t for t in self.things
-                if not (t.id in ("flashlight", "fuse", "belt", "crank") and t.id in flags)
-                and not (t.id == "evnote" and "escaped" not in flags)
-                and not (t.id == "attic" and "evnote" not in flags)
-                and not (t.id == "inner" and "open" in flags)]
+        key = frozenset(flags)
+        if key != self._flags_key:
+            self._flags_key = key
+            self._visible_cache = [t for t in self.things
+                                   if not (t.id in ("flashlight", "fuse", "belt", "crank") and t.id in key)
+                                   and not (t.id == "evnote" and "escaped" not in key)
+                                   and not (t.id == "attic" and "evnote" not in key)
+                                   and not (t.id == "inner" and "open" in key)]
+            self._solids_cache = self.walls + [t.rect for t in self._visible_cache if t.solid]
+        return self._visible_cache
 
     def solids(self, flags=()):
-        return self.walls + [t.rect for t in self.visible(flags) if t.solid]
+        self.visible(flags)  # refresh both caches when story flags change
+        return self._solids_cache
 
     def nearby(self, rect, flags, reach=20):
         area, here = rect.inflate(reach * 2, reach * 2), pygame.Vector2(rect.center)

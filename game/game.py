@@ -481,7 +481,8 @@ class Game:
             direction = self.touch.direction()
         sprint = sprint or self.touch.runner is not None
         if not self.hidden:
-            self.player.update(dt, direction, sprint, self.world.solids(self.story.flags))
+            solids = self.world.solids(self.story.flags) if any(direction) else ()
+            self.player.update(dt, direction, sprint, solids)
         running = sprint and any(direction) and not self.hidden and not self.player.exhausted
         self.haunt(dt, running)
         if self.state != "play" or self.message:
@@ -672,7 +673,7 @@ class Game:
         pygame.display.flip()
 
     async def run(self):
-        target_fps = 40 if sys.platform == "emscripten" else FPS
+        target_fps = 30 if sys.platform == "emscripten" else FPS
         while self.running:
             dt = min(self.clock.tick(target_fps) / 1000, 0.05)
             for event in pygame.event.get():
