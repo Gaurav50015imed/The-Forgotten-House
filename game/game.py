@@ -383,7 +383,8 @@ class Game:
         if event.type in (pygame.FINGERDOWN, pygame.FINGERMOTION, pygame.FINGERUP):
             self.finger(event)
             return
-        if getattr(event, "touch", False):      # fake mouse copy of a touch
+        if getattr(event, "touch", False) and self.touch.active:
+            # Ignore a synthetic mouse copy only when the actual touch was seen.
             return
         if self.scare:
             return
