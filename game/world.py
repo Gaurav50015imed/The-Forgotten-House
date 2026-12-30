@@ -1,7 +1,6 @@
 """Ground floor: hall, corridor, kitchen and storage in one connected map."""
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 import pygame
 from .settings import TILE, GOLD, BONE, BLOOD
@@ -133,30 +132,10 @@ class GroundFloor:
             return "hall"
         return "kitchen" if x < 15 * TILE else "storage" if x > 31 * TILE else "corridor"
 
-    def render(self):
-        rng, box = random.Random(1972), pygame.draw.rect
-        surf = pygame.Surface((self.width, self.height))
-        for y in range(0, self.height, 16):
-            for x in range(-(y % 96), self.width, 96):
-                s = rng.randint(-7, 7)
-                box(surf, (58 + s, 39 + s, 29 + s), (x, y, 95, 15))
-        for x in range(1, 15):
-            for y in range(3, 20):
-                box(surf, (66, 66, 62) if (x + y) % 2 else (38, 38, 40), tiles(x, y, 1, 1))
-        for x in range(layout.COLS):
-            for y in range(layout.TOP, layout.TOP + layout.ROWS):
-                c = 40 + rng.randint(-5, 5)
-                box(surf, (c, c, c + 6), tiles(x, y, 1, 1).inflate(-2, -2))
-        for carpet in (tiles(19, 3, 8, 17), tiles(19, 22, 8, 24)):
-            box(surf, (76, 20, 28), carpet)
-            box(surf, GOLD, carpet.inflate(-16, -16), 2)
-        for wall in self.walls:
-            box(surf, (38, 33, 46), wall)
-            for x in range(wall.x + 8, wall.right - 4, 24):
-                box(surf, (52, 44, 62), (x, wall.y, 4, wall.h))
-            box(surf, (22, 16, 18), (wall.x, wall.bottom - 8, wall.w, 8))
+    def render(self, albedo):
+        surf = pygame.surfarray.make_surface(albedo)
         window = tiles(7, 1, 2, 1)
-        box(surf, (60, 80, 110), window)
+        pygame.draw.rect(surf, (90, 120, 170), window)
         pygame.draw.line(surf, BONE, window.midtop, window.midbottom, 3)
         return surf
 

@@ -34,7 +34,7 @@ class UI:
     def buttons(self, labels):
         return [pygame.Rect(WIDTH // 2 - 190, 294 + i * 76, 380, 62) for i in range(len(labels))]
 
-    def menu(self, screen, heading, subtitle, labels, selected):
+    def menu(self, screen, heading, subtitle, labels, selected, disabled=()):
         red = (191, 18, 38)
         bright_red = (225, 35, 54)
         self.text(screen, heading, self.title, bright_red, (WIDTH // 2, 155))
@@ -43,7 +43,12 @@ class UI:
         for i, (label, rect) in enumerate(zip(labels, self.buttons(labels))):
             pygame.draw.rect(screen, (49, 3, 10) if i == selected else (17, 7, 10), rect, border_radius=3)
             pygame.draw.rect(screen, bright_red if i == selected else (91, 13, 26), rect, 2, border_radius=3)
-            self.text(screen, label, self.menu_font, (244, 205, 200) if i == selected else (179, 105, 111), rect.center)
+            color = (244, 205, 200) if i == selected else (179, 105, 111)
+            if label in disabled:
+                color = (90, 66, 70)
+            self.text(screen, label, self.menu_font, color, rect.center)
+        self.text(screen, "Mouse or W/S to choose, click or Enter to select", self.small,
+                  (150, 120, 120), (WIDTH // 2, 690))
 
     def hud(self, screen, player, prompt, message, objective):
         for i, (name, value, color) in enumerate((("Health", player.health, BLOOD),

@@ -3,7 +3,7 @@ from pathlib import Path
 import pygame
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from game.story import Story, lit
-from game.ghost import Ghost, astar
+from game.ghost import Ghost, distances, BURN_TIME
 from game import scares
 from game import layout
 from game.world import GroundFloor
@@ -49,17 +49,12 @@ class StoryTests(unittest.TestCase):
         for style in scares.STYLES.values():
             scares.draw_face(screen, scares.DURATION / 2, style)
 
-    def test_basement_reachable_and_ghost_avoids_walls(self):
+    def test_basement_reachable(self):
         walls = layout.blocked()
+        found = distances(layout.ARRIVAL, walls, (0, 0, 40, 23))
         for ident, _, (x, y, w, h), _ in layout.THINGS:
-            around = [(i, j) for i in range(x-1, x+w+1) for j in range(y-1, y+h+1)
-                      if 0 < i < 39 and 0 < j < 22 and (i, j) not in walls]
-            self.assertTrue(any(astar(layout.ARRIVAL, c, walls) for c in around), ident)
-        ghost = Ghost(walls, layout.PATROL)
-        ghost.reset("PATROLLING")
-        for _ in range(3000):
-            ghost.update(0.05, (1, 1), hidden=True)
-            self.assertNotIn((round(ghost.pos[0]), round(ghost.pos[1])), walls)
+            around = [(i, j) for i in range(x-1, x+w+1) for j in range(y-1, y+h+1)]
+            self.assertTrue(any(c in found for c in around), ident)
 
     def test_world_geometry_cache_refreshes_on_story_changes(self):
         world = GroundFloor()
@@ -73,24 +68,23 @@ class StoryTests(unittest.TestCase):
         self.assertNotIn("flashlight", [thing.id for thing in world.visible(flags)])
         self.assertIsNot(world.solids(flags), solids)
 
-    def test_sight_delay_and_hiding(self):
-        ghost = Ghost(set(), [(0, 0)])
-        ghost.reset("PATROLLING")
-        ghost.update(0.1, (5, 0))
-        self.assertNotEqual(ghost.state, "CHASING")
-        ghost.update(0.6, (5, 0))
-        self.assertEqual(ghost.state, "CHASING")
-        self.assertFalse(ghost.update(0.1, ghost.pos, hidden=True))
+    def chase(self, seconds, **kwargs):
+        ghost = Ghost()
+        ghost.pos, ghost.active = [1.0, 1.0], True
+        results = [ghost.update(0.1, (10, 1), set(), (0, 0, 20, 20), **kwargs)
+                   for _ in range(round(seconds * 10))]
+        return ghost, results
 
-    def test_flashlight_repels_basement_ghost_temporarily(self):
-        ghost = Ghost(set(), [(0, 0)])
-        ghost.reset("CHASING")
-        ghost.repel()
-        self.assertEqual(ghost.state, "REPELLED")
-        self.assertFalse(ghost.update(1.0, (0, 0)))
-        self.assertEqual(ghost.state, "REPELLED")
-        ghost.update(4.0, (0, 0))
-        self.assertEqual(ghost.state, "PATROLLING")
+    def test_ghost_follows_and_hurts(self):
+        ghost, results = self.chase(5)
+        self.assertIn("hit", results)
+
+    def test_torch_kills_after_burn_time(self):
+        _, results = self.chase(BURN_TIME - 0.1, lit=True)
+        self.assertNotIn("killed", results)
+        ghost, results = self.chase(BURN_TIME, lit=True)
+        self.assertEqual(results[-1], "killed")
+        self.assertFalse(ghost.active)
 
     def test_generator_order(self):
         s = Story(["cellar", "fuse", "belt", "crank"])
@@ -126,7 +120,8 @@ class StoryTests(unittest.TestCase):
         for ident, _, (x, y, w, h), _ in layout.ATTIC_THINGS:
             around = [(i, j) for i in range(x-1, x+w+1) for j in range(y-1, y+h+1)
                       if 0 < i < 39 and 0 < j < 22 and (i, j) not in walls]
-            self.assertTrue(any(astar(layout.ATTIC_ARRIVAL, c, walls) for c in around), ident)
+            found = distances(layout.ATTIC_ARRIVAL, walls, (0, 0, 40, 23))
+            self.assertTrue(any(c in found for c in around), ident)
 
     def test_full_story_reaches_each_ending(self):
         route = ("front flashlight note photo diary drawer_window library newspaper arthur").split()

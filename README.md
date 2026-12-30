@@ -54,3 +54,7 @@ inventory, battery, audio. Art is simple.
 ## Phones and tablets (web version)
 Hold the phone sideways. Drag on the left to walk, hold RUN to sprint, E to use,
 F for the torch, J for the journal, II to pause.
+
+## The ghost
+
+Once you have the flashlight she follows you. Each touch costs 25 health. Hold the beam on her for 1.5 seconds to kill her; she returns after 20 seconds.

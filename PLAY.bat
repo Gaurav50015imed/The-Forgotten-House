@@ -6,7 +6,7 @@ echo First-time setup, this takes a minute...
 py -3 -m venv .venv 2>nul || python -m venv .venv
 if not exist .venv\Scripts\python.exe goto nopython
 :deps
-.venv\Scripts\python -c "import pygame" 2>nul || .venv\Scripts\python -m pip install -r requirements.txt || goto failed
+.venv\Scripts\python -c "import pygame, numpy" 2>nul || .venv\Scripts\python -m pip install -r requirements.txt || goto failed
 .venv\Scripts\python main.py || goto failed
 exit /b 0
 :nopython
